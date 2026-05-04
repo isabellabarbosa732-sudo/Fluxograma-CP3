@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Atendimento Hospitalar – CP#3a</title>
+<style>
+  body { margin:0; background:#f0f0f0; font-family:Arial,sans-serif; font-size:13px; }
+
+/* TABS */
+.tabs { display:flex; gap:4px; padding:16px 20px 0; }
+.tab {
+padding:8px 20px; background:#ccc; border-radius:6px 6px 0 0;
+cursor:pointer; font-weight:bold; font-size:13px; border:none;
+transition:background 0.2s;
+}
+.tab.active { background:#1e3a8a; color:white; }
+.tab:not(.active):hover { background:#aaa; }
+
+.panel { display:none; padding:20px; }
+.panel.active { display:block; }
+
+/* SCROLLABLE DIAGRAM */
+.scroll-box { overflow-x:auto; border:2px solid #1e3a8a; border-radius:4px; background:white; }
+
+/* CHARACTERS SIDEBAR */
+.layout { display:flex; gap:16px; align-items:flex-start; }
+.sidebar {
+min-width:200px; max-width:200px;
+background:white; border:2px solid #1e3a8a; border-radius:6px;
+overflow:hidden; flex-shrink:0;
+}
+.sidebar-header {
+background:#1e3a8a; color:white; padding:8px 12px;
+font-weight:bold; font-size:12px; text-align:center;
+}
+.char-card {
+border-bottom:1px solid #e0e0e0; padding:10px 12px;
+}
+.char-card:last-child { border-bottom:none; }
+.char-name { font-weight:bold; font-size:12px; color:#1e3a8a; }
+.char-role { font-size:11px; color:#555; margin-top:2px; line-height:1.4; }
+.char-icon { font-size:20px; margin-bottom:3px; }
+
+/* LEGEND */
+.legend-bar {
+display:flex; flex-wrap:wrap; gap:12px; margin-bottom:10px; font-size:11px;
+}
+.legend-bar span { display:flex; align-items:center; gap:5px; }
+.lb { width:13px; height:10px; border-radius:2px; display:inline-block; flex-shrink:0; }
+
+/* CHANGES TABLE */
+table { width:100%; border-collapse:collapse; background:white; }
+th { background:#1e3a8a; color:white; padding:8px 12px; text-align:left; font-size:12px; }
+td { padding:7px 12px; font-size:12px; border-bottom:1px solid #e5e7eb; vertical-align:top; }
+tr:last-child td { border-bottom:none; }
+
+/* PRESENTATION GUIDE */
+.guide-section { background:white; border-radius:6px; border:1px solid #ddd; margin-bottom:14px; overflow:hidden; }
+.guide-header { background:#1e3a8a; color:white; padding:10px 16px; font-weight:bold; font-size:13px; }
+.guide-body { padding:14px 16px; line-height:1.7; }
+.step { display:flex; gap:12px; margin-bottom:10px; align-items:flex-start; }
+.step-num {
+background:#1e3a8a; color:white; border-radius:50%;
+width:24px; height:24px; display:flex; align-items:center; justify-content:center;
+font-weight:bold; font-size:12px; flex-shrink:0; margin-top:1px;
+}
+.tip { background:#fffbea; border-left:4px solid #f59e0b; padding:10px 14px; border-radius:0 6px 6px 0; font-size:12px; line-height:1.6; }
+.speech { background:#f0f9ff; border-left:4px solid #3a5fc8; padding:10px 14px; border-radius:0 6px 6px 0; font-size:12px; line-height:1.6; font-style:italic; color:#1e3a8a; }
+</style>
+
+</head>
+<body>
+
+<div class="tabs">
+  <button class="tab active" onclick="show('fluxo')">📊 Fluxograma</button>
+  <button class="tab" onclick="show('alteracoes')">📋 Alterações</button>
+  <button class="tab" onclick="show('apresentacao')">🎤 Como Apresentar</button>
+</div>
+
+<!-- ======= ABA 1: FLUXOGRAMA ======= -->
+
+<div class="panel active" id="tab-fluxo">
+
+  <div class="legend-bar">
+    <span><span class="lb" style="background:#3a5fc8"></span>Original</span>
+    <span><span class="lb" style="background:#1a8f5a"></span>Novo</span>
+    <span><span class="lb" style="background:#c87a10"></span>Melhorado</span>
+    <span><span class="lb" style="background:#999;border:1px dashed #666"></span>Removido</span>
+    <span><span class="lb" style="background:#e8d44d;border:1px solid #bba000"></span>Decisão</span>
+    <span><span class="lb" style="background:#d1d5db;border-radius:50%"></span>Início/Fim</span>
+  </div>
+
+  <div class="layout">
+
+```
+<!-- SIDEBAR: PERSONAGENS -->
+<div class="sidebar">
+  <div class="sidebar-header">👥 Personagens</div>
+
+  <div class="char-card">
+    <div class="char-icon">🤕</div>
+    <div class="char-name">Paciente</div>
+    <div class="char-role">João Silva, 42 anos. Chegou com torção no joelho esquerdo.</div>
+  </div>
+
+  <div class="char-card">
+    <div class="char-icon">💁</div>
+    <div class="char-name">Recepcionista</div>
+    <div class="char-role">Ana. Valida cadastro, convênio e orienta o paciente no sistema.</div>
+  </div>
+
+  <div class="char-card">
+    <div class="char-icon">💉</div>
+    <div class="char-name">Enfermeiro(a)</div>
+    <div class="char-role">Carlos. Afere sinais vitais, classifica risco e encaminha ao médico.</div>
+  </div>
+
+  <div class="char-card">
+    <div class="char-icon">🩺</div>
+    <div class="char-name">Médico</div>
+    <div class="char-role">Dra. Beatriz. Realiza consulta, solicita exames e prescreve tratamento.</div>
+  </div>
+
+  <div class="char-card">
+    <div class="char-icon">🔬</div>
+    <div class="char-name">Técnico Lab/Imagem</div>
+    <div class="char-role">Pedro. Realiza exames solicitados e lança resultados no sistema.</div>
+  </div>
+
+  <div class="char-card">
+    <div class="char-icon">💰</div>
+    <div class="char-name">Financeiro</div>
+    <div class="char-role">Sistema automático + atendente Lúcia para casos especiais.</div>
+  </div>
+
+</div>
+
+<!-- FLUXOGRAMA SVG -->
+<div class="scroll-box" style="flex:1;">
+```
+
+<svg xmlns="http://www.w3.org/2000/svg" width="1300" height="690" font-family="Arial,sans-serif">
+<defs>
+  <marker id="a" markerWidth="8" markerHeight="7" refX="7" refY="3.5" orient="auto">
+    <polygon points="0 0,8 3.5,0 7" fill="#333"/>
+  </marker>
+</defs>
+
+<!-- HEADER -->
+
+<rect x="0" y="0" width="1300" height="28" fill="#1e3a8a"/>
+<text x="650" y="19" text-anchor="middle" fill="white" font-size="11" font-weight="bold">Atendimento Hospitalar — Cenário Proposto (CP#3a)</text>
+<text x="1285" y="19" text-anchor="end" fill="#aac4ff" font-size="9">Versão 2</text>
+
+<!-- LANE BGs -->
+
+<!-- Paciente    28-128 -->
+
+<rect x="0" y="28"  width="1300" height="100" fill="#e8eef8"/>
+<!-- Recepção   128-228 -->
+<rect x="0" y="128" width="1300" height="100" fill="#eef2ff"/>
+<!-- Enfermagem 228-328 -->
+<rect x="0" y="228" width="1300" height="100" fill="#e8f5ee"/>
+<!-- Médico     328-498 -->
+<rect x="0" y="328" width="1300" height="170" fill="#fff5f5"/>
+<!-- Lab        498-598 -->
+<rect x="0" y="498" width="1300" height="100" fill="#f0fff4"/>
+<!-- Financeiro 598-690 -->
+<rect x="0" y="598" width="1300" height="92" fill="#f5f0ff"/>
+
+<!-- DIVIDERS -->
+
+<line x1="0" y1="128" x2="1300" y2="128" stroke="#bbb" stroke-width="1"/>
+<line x1="0" y1="228" x2="1300" y2="228" stroke="#bbb" stroke-width="1"/>
+<line x1="0" y1="328" x2="1300" y2="328" stroke="#bbb" stroke-width="1"/>
+<line x1="0" y1="498" x2="1300" y2="498" stroke="#bbb" stroke-width="1"/>
+<line x1="0" y1="598" x2="1300" y2="598" stroke="#bbb" stroke-width="1"/>
+<line x1="0" y1="690" x2="1300" y2="690" stroke="#bbb" stroke-width="1"/>
+
+<!-- LANE LABEL PANELS -->
+
+<rect x="0" y="28"  width="52" height="100" fill="#1e3a8a"/>
+<rect x="0" y="128" width="52" height="100" fill="#1e3a8a"/>
+<rect x="0" y="228" width="52" height="100" fill="#1e3a8a"/>
+<rect x="0" y="328" width="52" height="170" fill="#1e3a8a"/>
+<rect x="0" y="498" width="52" height="100" fill="#1e3a8a"/>
+<rect x="0" y="598" width="52" height="92"  fill="#1e3a8a"/>
+
+<text transform="rotate(-90,26,78)"  text-anchor="middle" fill="white" font-size="9.5" font-weight="bold">Paciente</text>
+<text transform="rotate(-90,26,178)" text-anchor="middle" fill="white" font-size="9.5" font-weight="bold">Recepção</text>
+<text transform="rotate(-90,26,278)" text-anchor="middle" fill="white" font-size="9.5" font-weight="bold">Enfermagem</text>
+<text transform="rotate(-90,26,413)" text-anchor="middle" fill="white" font-size="9.5" font-weight="bold">Médico</text>
+<text transform="rotate(-90,26,548)" text-anchor="middle" fill="white" font-size="9.5" font-weight="bold">Lab/Imagem</text>
+<text transform="rotate(-90,26,644)" text-anchor="middle" fill="white" font-size="9.5" font-weight="bold">Financeiro</text>
+
+<!-- ========= NODES ========= -->
+
+<!-- X columns: 70(start), 140, 250, 360, 470, 580, 690, 800, 900, 1000, 1100, 1200 -->
+
+<!-- Node w=100, h=38 -->
+
+<!-- == PACIENTE (cy=78) == -->
+
+<ellipse cx="90" cy="78" rx="34" ry="20" fill="#d1d5db" stroke="#6b7280" stroke-width="1.5"/>
+<text x="90" y="82" text-anchor="middle" fill="#111" font-size="9" font-weight="bold">Início</text>
+
+<rect x="140" y="59" width="100" height="38" rx="4" fill="#3a5fc8" stroke="#1e3a8a" stroke-width="1.5"/>
+<text x="190" y="74" text-anchor="middle" fill="white" font-size="8.5">Chegada</text>
+<text x="190" y="87" text-anchor="middle" fill="white" font-size="8.5">ao hospital</text>
+
+<rect x="258" y="59" width="106" height="38" rx="4" fill="#1a8f5a" stroke="#0d5c38" stroke-width="1.5"/>
+<text x="311" y="74" text-anchor="middle" fill="white" font-size="8.5" font-weight="bold">Auto check-in</text>
+<text x="311" y="87" text-anchor="middle" fill="white" font-size="8.5">(totem / app)</text>
+<rect x="258" y="51" width="30" height="10" rx="2" fill="#0d5c38"/>
+<text x="273" y="59" text-anchor="middle" fill="white" font-size="7" font-weight="bold">NOVO</text>
+
+<rect x="378" y="59" width="108" height="38" rx="4" fill="#c87a10" stroke="#7a4a00" stroke-width="1.5"/>
+<text x="432" y="74" text-anchor="middle" fill="white" font-size="8.5" font-weight="bold">Informar sintomas</text>
+<text x="432" y="87" text-anchor="middle" fill="white" font-size="8.5">(digital)</text>
+<rect x="378" y="51" width="46" height="10" rx="2" fill="#7a4a00"/>
+<text x="401" y="59" text-anchor="middle" fill="white" font-size="7" font-weight="bold">MELHORADO</text>
+
+<!-- FIM paciente (right) -->
+
+<ellipse cx="1240" cy="78" rx="44" ry="20" fill="#d1d5db" stroke="#6b7280" stroke-width="1.5"/>
+<text x="1240" y="74" text-anchor="middle" fill="#111" font-size="8.5" font-weight="bold">Pagar e retirar</text>
+<text x="1240" y="86" text-anchor="middle" fill="#111" font-size="8.5" font-weight="bold">alta</text>
+
+<!-- == RECEPÇÃO (cy=178) == -->
+
+<rect x="140" y="159" width="106" height="38" rx="4" fill="#c87a10" stroke="#7a4a00" stroke-width="1.5"/>
+<text x="193" y="174" text-anchor="middle" fill="white" font-size="8.5" font-weight="bold">Validar cadastro</text>
+<text x="193" y="187" text-anchor="middle" fill="white" font-size="8.5">(automático)</text>
+<rect x="140" y="151" width="46" height="10" rx="2" fill="#7a4a00"/>
+<text x="163" y="159" text-anchor="middle" fill="white" font-size="7" font-weight="bold">MELHORADO</text>
+
+<rect x="260" y="159" width="106" height="38" rx="4" fill="#c87a10" stroke="#7a4a00" stroke-width="1.5"/>
+<text x="313" y="174" text-anchor="middle" fill="white" font-size="8.5" font-weight="bold">Verificar convênio</text>
+<text x="313" y="187" text-anchor="middle" fill="white" font-size="8.5">(API)</text>
+<rect x="260" y="151" width="46" height="10" rx="2" fill="#7a4a00"/>
+<text x="283" y="159" text-anchor="middle" fill="white" font-size="7" font-weight="bold">MELHORADO</text>
+
+<rect x="380" y="159" width="106" height="38" rx="4" fill="#1a8f5a" stroke="#0d5c38" stroke-width="1.5"/>
+<text x="433" y="174" text-anchor="middle" fill="white" font-size="8.5" font-weight="bold">Enviar senha</text>
+<text x="433" y="187" text-anchor="middle" fill="white" font-size="8.5">SMS / app</text>
+<rect x="380" y="151" width="30" height="10" rx="2" fill="#0d5c38"/>
+<text x="395" y="159" text-anchor="middle" fill="white" font-size="7" font-weight="bold">NOVO</text>
+
+<rect x="500" y="159" width="100" height="38" rx="4" fill="#3a5fc8" stroke="#1e3a8a" stroke-width="1.5"/>
+<text x="550" y="174" text-anchor="middle" fill="white" font-size="8.5">Encaminhar</text>
+<text x="550" y="187" text-anchor="middle" fill="white" font-size="8.5">para triagem</text>
+
+<!-- Cobrar cliente -->
+
+<rect x="1140" y="159" width="100" height="38" rx="4" fill="#3a5fc8" stroke="#1e3a8a" stroke-width="1.5"/>
+<text x="1190" y="178" text-anchor="middle" fill="white" font-size="8.5">Cobrar cliente</text>
+
+<!-- == ENFERMAGEM (cy=278) == -->
+
+<rect x="500" y="259" width="106" height="38" rx="4" fill="#c87a10" stroke="#7a4a00" stroke-width="1.5"/>
+<text x="553" y="274" text-anchor="middle" fill="white" font-size="8.5" font-weight="bold">Sinais vitais</text>
+<text x="553" y="287" text-anchor="middle" fill="white" font-size="8.5">(monitor digital)</text>
+<rect x="500" y="251" width="46" height="10" rx="2" fill="#7a4a00"/>
+<text x="523" y="259" text-anchor="middle" fill="white" font-size="7" font-weight="bold">MELHORADO</text>
+
+<rect x="620" y="259" width="100" height="38" rx="4" fill="#3a5fc8" stroke="#1e3a8a" stroke-width="1.5"/>
+<text x="670" y="274" text-anchor="middle" fill="white" font-size="8.5">Classificação</text>
+<text x="670" y="287" text-anchor="middle" fill="white" font-size="8.5">de risco</text>
+
+<rect x="734" y="259" width="106" height="38" rx="4" fill="#1a8f5a" stroke="#0d5c38" stroke-width="1.5"/>
+<text x="787" y="274" text-anchor="middle" fill="white" font-size="8.5" font-weight="bold">Alerta médico</text>
+<text x="787" y="287" text-anchor="middle" fill="white" font-size="8.5">automático</text>
+<rect x="734" y="251" width="30" height="10" rx="2" fill="#0d5c38"/>
+<text x="749" y="259" text-anchor="middle" fill="white" font-size="7" font-weight="bold">NOVO</text>
+
+<rect x="854" y="259" width="100" height="38" rx="4" fill="#3a5fc8" stroke="#1e3a8a" stroke-width="1.5"/>
+<text x="904" y="274" text-anchor="middle" fill="white" font-size="8.5">Encaminhar</text>
+<text x="904" y="287" text-anchor="middle" fill="white" font-size="8.5">ao médico</text>
+
+<!-- == MÉDICO (328-498) == -->
+
+<!-- Top row cy=365 -->
+
+<rect x="854" y="346" width="106" height="38" rx="4" fill="#c87a10" stroke="#7a4a00" stroke-width="1.5"/>
+<text x="907" y="361" text-anchor="middle" fill="white" font-size="8.5" font-weight="bold">Consulta c/</text>
+<text x="907" y="374" text-anchor="middle" fill="white" font-size="8.5">prontuário digital</text>
+<rect x="854" y="338" width="46" height="10" rx="2" fill="#7a4a00"/>
+<text x="877" y="346" text-anchor="middle" fill="white" font-size="7" font-weight="bold">MELHORADO</text>
+
+<!-- Decision diamond cy=413 -->
+
+<polygon points="1000,375 1044,413 1000,451 956,413" fill="#e8d44d" stroke="#bba000" stroke-width="1.5"/>
+<text x="1000" y="409" text-anchor="middle" fill="#333" font-size="8" font-weight="bold">Precisa</text>
+<text x="1000" y="421" text-anchor="middle" fill="#333" font-size="8" font-weight="bold">exame?</text>
+
+<!-- NÃO label -->
+
+<text x="1050" y="406" fill="#333" font-size="8">Não →</text>
+
+<!-- NÃO branch: Diagnóstico → Tratamento → Prescrição (top row) -->
+
+<rect x="1060" y="346" width="90" height="38" rx="4" fill="#3a5fc8" stroke="#1e3a8a" stroke-width="1.5"/>
+<text x="1105" y="369" text-anchor="middle" fill="white" font-size="8.5">Diagnóstico</text>
+
+<rect x="1164" y="346" width="90" height="38" rx="4" fill="#3a5fc8" stroke="#1e3a8a" stroke-width="1.5"/>
+<text x="1209" y="369" text-anchor="middle" fill="white" font-size="8.5">Tratamento</text>
+
+<!-- Prescrição eletrônica – far right, shared -->
+
+<rect x="1258" y="346" width="100" height="38" rx="4" fill="#c87a10" stroke="#7a4a00" stroke-width="1.5"/>
+<text x="1308" y="361" text-anchor="middle" fill="white" font-size="8.5" font-weight="bold">Prescrição</text>
+<text x="1308" y="374" text-anchor="middle" fill="white" font-size="8.5">eletrônica</text>
+<rect x="1258" y="338" width="46" height="10" rx="2" fill="#7a4a00"/>
+<text x="1281" y="346" text-anchor="middle" fill="white" font-size="7" font-weight="bold">MELHORADO</text>
+
+<!-- SIM label -->
+
+<text x="956" y="462" fill="#333" font-size="8">Sim ↓</text>
+
+<!-- SIM branch: Solicitar exame (bottom row cy=465) -->
+
+<rect x="916" y="455" width="106" height="38" rx="4" fill="#c87a10" stroke="#7a4a00" stroke-width="1.5"/>
+<text x="969" y="470" text-anchor="middle" fill="white" font-size="8.5" font-weight="bold">Solicitar exame</text>
+<text x="969" y="483" text-anchor="middle" fill="white" font-size="8.5">(digital)</text>
+<rect x="916" y="447" width="46" height="10" rx="2" fill="#7a4a00"/>
+<text x="939" y="455" text-anchor="middle" fill="white" font-size="7" font-weight="bold">MELHORADO</text>
+
+<!-- Notifica médico -->
+
+<rect x="1040" y="455" width="106" height="38" rx="4" fill="#1a8f5a" stroke="#0d5c38" stroke-width="1.5"/>
+<text x="1093" y="470" text-anchor="middle" fill="white" font-size="8.5" font-weight="bold">Resultado</text>
+<text x="1093" y="483" text-anchor="middle" fill="white" font-size="8.5">notifica médico</text>
+<rect x="1040" y="447" width="30" height="10" rx="2" fill="#0d5c38"/>
+<text x="1055" y="455" text-anchor="middle" fill="white" font-size="7" font-weight="bold">NOVO</text>
+
+<!-- Prescrição SIM (merges with NÃO branch prescrição via arrow to same box) -->
+
+<!-- Arrow from Notifica → Prescrição eletrônica (shared) -->
+
+<!-- REMOVED node: retornar manual -->
+
+<rect x="620" y="346" width="106" height="38" rx="4" fill="#e0e0e0" stroke="#aaa" stroke-width="1" stroke-dasharray="4,3" opacity="0.7"/>
+<line x1="620" y1="346" x2="726" y2="384" stroke="#aaa" stroke-width="2" opacity="0.7"/>
+<line x1="726" y1="346" x2="620" y2="384" stroke="#aaa" stroke-width="2" opacity="0.7"/>
+<text x="673" y="362" text-anchor="middle" fill="#777" font-size="8">Retornar ao</text>
+<text x="673" y="375" text-anchor="middle" fill="#777" font-size="8">médico (manual)</text>
+<rect x="620" y="338" width="40" height="10" rx="2" fill="#6b7280" opacity="0.8"/>
+<text x="640" y="346" text-anchor="middle" fill="white" font-size="7" font-weight="bold">REMOVIDO</text>
+
+<!-- == LAB/IMAGEM (498-598, cy=548) == -->
+
+<rect x="916" y="510" width="106" height="38" rx="4" fill="#1a8f5a" stroke="#0d5c38" stroke-width="1.5"/>
+<text x="969" y="525" text-anchor="middle" fill="white" font-size="8.5" font-weight="bold">Receber pedido</text>
+<text x="969" y="538" text-anchor="middle" fill="white" font-size="8.5">digital</text>
+<rect x="916" y="502" width="30" height="10" rx="2" fill="#0d5c38"/>
+<text x="931" y="510" text-anchor="middle" fill="white" font-size="7" font-weight="bold">NOVO</text>
+
+<rect x="1040" y="510" width="106" height="38" rx="4" fill="#1a8f5a" stroke="#0d5c38" stroke-width="1.5"/>
+<text x="1093" y="525" text-anchor="middle" fill="white" font-size="8.5" font-weight="bold">Realizar</text>
+<text x="1093" y="538" text-anchor="middle" fill="white" font-size="8.5">exame</text>
+<rect x="1040" y="502" width="30" height="10" rx="2" fill="#0d5c38"/>
+<text x="1055" y="510" text-anchor="middle" fill="white" font-size="7" font-weight="bold">NOVO</text>
+
+<rect x="1164" y="510" width="106" height="38" rx="4" fill="#1a8f5a" stroke="#0d5c38" stroke-width="1.5"/>
+<text x="1217" y="525" text-anchor="middle" fill="white" font-size="8.5" font-weight="bold">Lançar resultado</text>
+<text x="1217" y="538" text-anchor="middle" fill="white" font-size="8.5">no prontuário</text>
+<rect x="1164" y="502" width="30" height="10" rx="2" fill="#0d5c38"/>
+<text x="1179" y="510" text-anchor="middle" fill="white" font-size="7" font-weight="bold">NOVO</text>
+
+<!-- == FINANCEIRO (598-690, cy=644) == -->
+
+<!-- REMOVED: encaminhar físico -->
+
+<rect x="916" y="615" width="106" height="38" rx="4" fill="#e0e0e0" stroke="#aaa" stroke-width="1" stroke-dasharray="4,3" opacity="0.7"/>
+<line x1="916" y1="615" x2="1022" y2="653" stroke="#aaa" stroke-width="2" opacity="0.7"/>
+<line x1="1022" y1="615" x2="916" y2="653" stroke="#aaa" stroke-width="2" opacity="0.7"/>
+<text x="969" y="631" text-anchor="middle" fill="#777" font-size="8">Encaminhar ao</text>
+<text x="969" y="644" text-anchor="middle" fill="#777" font-size="8">financeiro (físico)</text>
+<rect x="916" y="607" width="40" height="10" rx="2" fill="#6b7280" opacity="0.8"/>
+<text x="936" y="615" text-anchor="middle" fill="white" font-size="7" font-weight="bold">REMOVIDO</text>
+
+<rect x="1040" y="615" width="106" height="38" rx="4" fill="#c87a10" stroke="#7a4a00" stroke-width="1.5"/>
+<text x="1093" y="630" text-anchor="middle" fill="white" font-size="8.5" font-weight="bold">Cobrança</text>
+<text x="1093" y="643" text-anchor="middle" fill="white" font-size="8.5">automática</text>
+<rect x="1040" y="607" width="46" height="10" rx="2" fill="#7a4a00"/>
+<text x="1063" y="615" text-anchor="middle" fill="white" font-size="7" font-weight="bold">MELHORADO</text>
+
+<rect x="1164" y="615" width="106" height="38" rx="4" fill="#1a8f5a" stroke="#0d5c38" stroke-width="1.5"/>
+<text x="1217" y="630" text-anchor="middle" fill="white" font-size="8.5" font-weight="bold">Enviar fatura</text>
+<text x="1217" y="643" text-anchor="middle" fill="white" font-size="8.5">digital (app)</text>
+<rect x="1164" y="607" width="30" height="10" rx="2" fill="#0d5c38"/>
+<text x="1179" y="615" text-anchor="middle" fill="white" font-size="7" font-weight="bold">NOVO</text>
+
+<!-- FIM oval -->
+
+<ellipse cx="1280" cy="634" rx="32" ry="18" fill="#d1d5db" stroke="#6b7280" stroke-width="1.5"/>
+<text x="1280" y="638" text-anchor="middle" fill="#111" font-size="9" font-weight="bold">FIM</text>
+
+<!-- ========= ARROWS ========= -->
+
+<!-- Paciente row -->
+
+<line x1="124" y1="78" x2="138" y2="78" stroke="#333" stroke-width="1.5" marker-end="url(#a)"/>
+<line x1="240" y1="78" x2="256" y2="78" stroke="#333" stroke-width="1.5" marker-end="url(#a)"/>
+<line x1="364" y1="78" x2="376" y2="78" stroke="#333" stroke-width="1.5" marker-end="url(#a)"/>
+
+<!-- Sintomas → Validar cadastro (down to recepção) -->
+
+<line x1="432" y1="97" x2="432" y2="128" stroke="#333" stroke-width="1.5"/>
+<line x1="432" y1="128" x2="193" y2="128" stroke="#333" stroke-width="1.5"/>
+<line x1="193" y1="128" x2="193" y2="157" stroke="#333" stroke-width="1.5" marker-end="url(#a)"/>
+
+<!-- Recepção row -->
+
+<line x1="246" y1="178" x2="258" y2="178" stroke="#333" stroke-width="1.5" marker-end="url(#a)"/>
+<line x1="366" y1="178" x2="378" y2="178" stroke="#333" stroke-width="1.5" marker-end="url(#a)"/>
+<line x1="486" y1="178" x2="498" y2="178" stroke="#333" stroke-width="1.5" marker-end="url(#a)"/>
+
+<!-- Encaminhar triagem → Sinais vitais (down) -->
+
+<line x1="550" y1="197" x2="550" y2="228" stroke="#333" stroke-width="1.5"/>
+<line x1="550" y1="228" x2="553" y2="228" stroke="#333" stroke-width="1.5" marker-end="url(#a)"/>
+
+<!-- Enfermagem row -->
+
+<line x1="606" y1="278" x2="618" y2="278" stroke="#333" stroke-width="1.5" marker-end="url(#a)"/>
+<line x1="720" y1="278" x2="732" y2="278" stroke="#333" stroke-width="1.5" marker-end="url(#a)"/>
+<line x1="840" y1="278" x2="852" y2="278" stroke="#333" stroke-width="1.5" marker-end="url(#a)"/>
+
+<!-- Encaminhar médico → Consulta (down) -->
+
+<line x1="904" y1="297" x2="904" y2="328" stroke="#333" stroke-width="1.5"/>
+<line x1="904" y1="328" x2="907" y2="328" stroke="#333" stroke-width="1.5" marker-end="url(#a)"/>
+
+<!-- Consulta → Decision -->
+
+<line x1="960" y1="365" x2="958" y2="413" stroke="#333" stroke-width="1.5" marker-end="url(#a)"/>
+
+<!-- NÃO → Diagnóstico -->
+
+<line x1="1044" y1="395" x2="1058" y2="375" stroke="#333" stroke-width="1.5"/>
+<line x1="1058" y1="375" x2="1058" y2="365" stroke="#333" stroke-width="1.5" marker-end="url(#a)"/>
+
+<!-- Diagnóstico → Tratamento -->
+
+<line x1="1150" y1="365" x2="1162" y2="365" stroke="#333" stroke-width="1.5" marker-end="url(#a)"/>
+<!-- Tratamento → Prescrição -->
+<line x1="1254" y1="365" x2="1256" y2="365" stroke="#333" stroke-width="1.5" marker-end="url(#a)"/>
+
+<!-- Prescrição → Cobrar cliente -->
+
+<line x1="1358" y1="365" x2="1380" y2="365" stroke="#333" stroke-width="1.5"/>
+<line x1="1380" y1="365" x2="1380" y2="178" stroke="#333" stroke-width="1.5"/>
+<line x1="1380" y1="178" x2="1242" y2="178" stroke="#333" stroke-width="1.5" marker-end="url(#a)"/>
+
+<!-- SIM → Solicitar exame (down) -->
+
+<line x1="1000" y1="451" x2="1000" y2="473" stroke="#333" stroke-width="1.5"/>
+<line x1="1000" y1="473" x2="969" y2="473" stroke="#333" stroke-width="1.5" marker-end="url(#a)"/>
+
+<!-- Solicitar exame → Lab receber (down) -->
+
+<line x1="969" y1="493" x2="969" y2="508" stroke="#333" stroke-width="1.5" marker-end="url(#a)"/>
+
+<!-- Lab row -->
+
+<line x1="1022" y1="529" x2="1038" y2="529" stroke="#333" stroke-width="1.5" marker-end="url(#a)"/>
+<line x1="1146" y1="529" x2="1162" y2="529" stroke="#333" stroke-width="1.5" marker-end="url(#a)"/>
+
+<!-- Lançar resultado → Notifica médico (up) -->
+
+<line x1="1217" y1="510" x2="1217" y2="493" stroke="#333" stroke-width="1.5"/>
+<line x1="1217" y1="493" x2="1093" y2="493" stroke="#333" stroke-width="1.5" marker-end="url(#a)"/>
+
+<!-- Notifica médico → Prescrição eletrônica (up right) -->
+
+<line x1="1146" y1="465" x2="1258" y2="465" stroke="#333" stroke-width="1.5"/>
+<line x1="1258" y1="465" x2="1258" y2="384" stroke="#333" stroke-width="1.5" marker-end="url(#a)"/>
+
+<!-- Cobrar cliente → Cobrança automática (down) -->
+
+<line x1="1190" y1="197" x2="1190" y2="596" stroke="#333" stroke-width="1.5"/>
+<line x1="1190" y1="596" x2="1093" y2="596" stroke="#333" stroke-width="1.5"/>
+<line x1="1093" y1="596" x2="1093" y2="613" stroke="#333" stroke-width="1.5" marker-end="url(#a)"/>
+
+<!-- Financeiro row -->
+
+<line x1="1146" y1="634" x2="1162" y2="634" stroke="#333" stroke-width="1.5" marker-end="url(#a)"/>
+
+<!-- Fatura digital → Pagar e retirar (up to paciente) -->
+
+<line x1="1270" y1="634" x2="1296" y2="634" stroke="#333" stroke-width="1.5"/>
+<line x1="1296" y1="634" x2="1296" y2="78" stroke="#333" stroke-width="1.5"/>
+<line x1="1296" y1="78" x2="1286" y2="78" stroke="#333" stroke-width="1.5" marker-end="url(#a)"/>
+
+<!-- FIM -->
+
+<line x1="1270" y1="634" x2="1312" y2="634" stroke="#333" stroke-width="1.5" marker-end="url(#a)"/>
+
+<!-- BORDER -->
+
+<rect x="0" y="0" width="1300" height="690" fill="none" stroke="#1e3a8a" stroke-width="2"/>
+</svg>
+    </div><!-- end scroll-box -->
+  </div><!-- end layout -->
+</div>
+
+<!-- ======= ABA 2: ALTERAÇÕES ======= -->
+
+<div class="panel" id="tab-alteracoes">
+<table>
+  <thead>
+    <tr>
+      <th>Etapa</th><th>Status</th><th>Ator / Personagem</th><th>O que mudou e por quê</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr style="background:#e8f5ee"><td><b>Auto check-in (totem/app)</b></td><td style="color:#1a8f5a;font-weight:bold">✅ NOVO</td><td>João (Paciente)</td><td>Elimina fila na recepção. João confirma chegada sozinho pelo totem antes de qualquer contato humano.</td></tr>
+    <tr><td><b>Informar sintomas (digital)</b></td><td style="color:#c87a10;font-weight:bold">⬆️ MELHORADO</td><td>João (Paciente)</td><td>Antes: verbal à recepcionista. Agora: formulário digital já integrado ao prontuário. Reduz erro de transcrição.</td></tr>
+    <tr style="background:#eef4ff"><td><b>Validar cadastro (automático)</b></td><td style="color:#c87a10;font-weight:bold">⬆️ MELHORADO</td><td>Ana (Recepção)</td><td>Sistema valida dados do check-in automaticamente. Ana não precisa redigitar. Reduz erros em ~70%.</td></tr>
+    <tr style="background:#eef4ff"><td><b>Verificar convênio (API)</b></td><td style="color:#c87a10;font-weight:bold">⬆️ MELHORADO</td><td>Ana (Recepção)</td><td>Integração em tempo real com operadoras. Antes: ligação telefônica. Melhoria: resposta em segundos.</td></tr>
+    <tr style="background:#e8f5ee"><td><b>Enviar senha SMS/app</b></td><td style="color:#1a8f5a;font-weight:bold">✅ NOVO</td><td>Ana (Recepção)</td><td>João recebe senha e previsão de espera no celular. Pode aguardar sentado sem olhar painel físico.</td></tr>
+    <tr><td><b>Sinais vitais (monitor digital)</b></td><td style="color:#c87a10;font-weight:bold">⬆️ MELHORADO</td><td>Carlos (Enfermeiro)</td><td>Monitor integra dados diretamente ao prontuário. Antes: papel + digitação posterior. Elimina retrabalho.</td></tr>
+    <tr style="background:#e8f5ee"><td><b>Alerta médico automático</b></td><td style="color:#1a8f5a;font-weight:bold">✅ NOVO</td><td>Carlos (Enfermeiro)</td><td>Sistema notifica Dra. Beatriz ao classificar o risco. Elimina espera passiva entre triagem e consulta.</td></tr>
+    <tr style="background:#fff5f5"><td><b>Consulta c/ prontuário digital</b></td><td style="color:#c87a10;font-weight:bold">⬆️ MELHORADO</td><td>Dra. Beatriz (Médico)</td><td>Médica já tem histórico completo na tela. Consulta mais rápida e embasada desde o início.</td></tr>
+    <tr style="background:#fff5f5"><td><b>Solicitar exame (digital)</b></td><td style="color:#c87a10;font-weight:bold">⬆️ MELHORADO</td><td>Dra. Beatriz (Médico)</td><td>Pedido enviado eletronicamente ao laboratório. Antes em papel — podia se perder. Rastreabilidade total.</td></tr>
+    <tr style="background:#fef2f2"><td style="color:#888;text-decoration:line-through">Retornar ao médico (manual)</td><td style="color:#888;font-weight:bold">❌ REMOVIDO</td><td>João (Paciente)</td><td>João não precisa mais se deslocar ao médico após o exame. O resultado chega automaticamente à Dra. Beatriz.</td></tr>
+    <tr style="background:#fff5f5"><td><b>Prescrição eletrônica</b></td><td style="color:#c87a10;font-weight:bold">⬆️ MELHORADO</td><td>Dra. Beatriz (Médico)</td><td>Enviada digitalmente à farmácia e ao João. Antes em papel — risco de erro de leitura e extravio.</td></tr>
+    <tr style="background:#f0fff4"><td><b>Lab: receber → realizar → lançar resultado</b></td><td style="color:#1a8f5a;font-weight:bold">✅ NOVO (ator)</td><td>Pedro (Técnico)</td><td>Pedro agora faz parte explícita do fluxo. Resultado lançado no sistema notifica a médica automaticamente.</td></tr>
+    <tr style="background:#f5f0ff"><td><b>Cobrança automática</b></td><td style="color:#c87a10;font-weight:bold">⬆️ MELHORADO</td><td>Lúcia / Sistema (Financeiro)</td><td>Gerada automaticamente na alta com base nos procedimentos registrados. Menos erros, sem conferência manual.</td></tr>
+    <tr style="background:#e8f5ee"><td><b>Fatura digital (app)</b></td><td style="color:#1a8f5a;font-weight:bold">✅ NOVO</td><td>João / Sistema (Financeiro)</td><td>João paga pelo app antes de sair. Sem fila no caixa. Melhora experiência no encerramento do atendimento.</td></tr>
+    <tr style="background:#fef2f2"><td style="color:#888;text-decoration:line-through">Encaminhar ao financeiro (físico)</td><td style="color:#888;font-weight:bold">❌ REMOVIDO</td><td>João (Paciente)</td><td>Deslocamento físico ao caixa eliminado. Substituído pela fatura digital enviada direto ao celular.</td></tr>
+  </tbody>
+</table>
+</div>
+
+<!-- ======= ABA 3: COMO APRESENTAR ======= -->
+
+<div class="panel" id="tab-apresentacao">
+
+  <div class="guide-section">
+    <div class="guide-header">📌 Estrutura da Apresentação (sugestão)</div>
+    <div class="guide-body">
+      <div class="step"><div class="step-num">1</div><div><b>Apresente o cenário atual (CP#2)</b> — mostre o fluxo original para contextualizar o problema.</div></div>
+      <div class="step"><div class="step-num">2</div><div><b>Apresente os personagens novos</b> — explique quem são e qual papel cada um tem no processo melhorado.</div></div>
+      <div class="step"><div class="step-num">3</div><div><b>Mostre o fluxo proposto (CP#3a)</b> — passe lane por lane, de cima para baixo.</div></div>
+      <div class="step"><div class="step-num">4</div><div><b>Destaque as mudanças</b> — explique o que foi adicionado (verde), melhorado (laranja) e removido (cinza com X).</div></div>
+      <div class="step"><div class="step-num">5</div><div><b>Justifique cada alteração</b> — diga qual melhoria traz ao cliente (João) ou ao hospital.</div></div>
+    </div>
+  </div>
+
+  <div class="guide-section">
+    <div class="guide-header">👥 Como apresentar os Personagens</div>
+    <div class="guide-body">
+      <div class="speech">"Para esse cenário proposto, criamos personagens que representam cada ator do processo. O paciente é João Silva, 42 anos, que chegou ao hospital com torção no joelho esquerdo. Na recepção temos Ana, responsável por validar o cadastro e orientar João. O enfermeiro Carlos faz a triagem. A Dra. Beatriz realiza a consulta médica. O técnico Pedro, um personagem novo que não existia no fluxo anterior, agora aparece explicitamente no processo do laboratório. E Lúcia cuida do financeiro, agora apoiada por um sistema automático de cobrança."</div>
+    </div>
+  </div>
+
+  <div class="guide-section">
+    <div class="guide-header">🗣️ Como explicar o fluxo (sugestão de fala)</div>
+    <div class="guide-body">
+      <div class="speech">"O processo começa quando João chega ao hospital. Em vez de enfrentar a fila da recepção, ele já faz o auto check-in em um totem — isso é uma adição nova ao processo. Ele informa os sintomas digitalmente, e esses dados já vão direto para o prontuário."</div>
+      <br>
+      <div class="speech">"Na recepção, Ana valida o cadastro automaticamente — sem redigitar nada. O convênio é verificado em tempo real por API, e João recebe a senha de atendimento no celular, com previsão de espera."</div>
+      <br>
+      <div class="speech">"Carlos, o enfermeiro, afere os sinais vitais com monitor digital integrado ao prontuário — sem papel. Após classificar o risco, o sistema avisa automaticamente a Dra. Beatriz — eliminando a espera passiva que existia antes."</div>
+      <br>
+      <div class="speech">"A Dra. Beatriz já inicia a consulta com o histórico completo na tela. Se precisar de exame, o pedido vai digitalmente para o Pedro, no laboratório. Quando Pedro lança o resultado, o sistema notifica a médica diretamente. Isso elimina um passo que antes existia: o João precisava voltar fisicamente ao médico — removemos essa etapa."</div>
+      <br>
+      <div class="speech">"Ao final, a cobrança é gerada automaticamente e João recebe a fatura no app. Ele paga pelo celular sem precisar ir ao caixa — eliminando também o deslocamento ao financeiro."</div>
+    </div>
+  </div>
+
+  <div class="guide-section">
+    <div class="guide-header">💡 Dicas para a apresentação</div>
+    <div class="guide-body">
+      <div class="tip">✅ <b>Use os nomes dos personagens ao falar</b> — "João faz o check-in", não "o paciente". Isso torna mais concreto e o professor vê que você criou personagens de verdade.</div>
+      <br>
+      <div class="tip">✅ <b>A cada mudança, diga o porquê</b> — "retiramos esse passo porque causava deslocamento desnecessário do paciente e atrasava o atendimento."</div>
+      <br>
+      <div class="tip">✅ <b>Mostre os processos removidos</b> — eles aparecem com X no fluxograma. Explique que a remoção também é uma melhoria, não apenas adição.</div>
+      <br>
+      <div class="tip">✅ <b>Siga a ordem das swim lanes</b> — apresente de cima para baixo: Paciente → Recepção → Enfermagem → Médico → Lab → Financeiro.</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+function show(id) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  event.target.classList.add('active');
+}
+</script>
+
+</body>
+</html>
